@@ -30,6 +30,7 @@ int C(int x, int y) {
 	return ans;
 }
 void solve() {
+	l.clear(), r.clear();
 	std::cin >> n >> x;
 	for(int i = 1; i <= n; i++) {
 		std::cin >> a[i];
@@ -69,7 +70,7 @@ signed main() {
 //	std::cout.tie(0);
 	init();
 	int T = 1; 
-//	std::cin >> T;
+	std::cin >> T;
 	while(T--) {
 		solve();
 //		init();

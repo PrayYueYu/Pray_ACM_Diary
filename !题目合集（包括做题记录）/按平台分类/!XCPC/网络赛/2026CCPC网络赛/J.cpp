@@ -50,7 +50,6 @@ void solve() {
 		if(check(mid)) r = mid;
 		else l = mid + 1;
 	}
-	std::cout << l << '\n';
 	std::cout << l * (m - 1) + sum[n];
 }
 signed main() {

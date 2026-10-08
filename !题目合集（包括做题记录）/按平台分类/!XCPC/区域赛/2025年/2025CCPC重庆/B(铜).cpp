@@ -1,5 +1,4 @@
 #include<bits/stdc++.h>
-//#define getchar getchar_unlocked
 #define int long long
 using namespace std;
 const int M = 1e9 + 7;
@@ -100,6 +99,7 @@ void solve() {
 	ksm_matrix(n);
 	cout << ans[1][102];
 }
+
 signed main() {
 	int T = 1;
 	while(T--) solve();
