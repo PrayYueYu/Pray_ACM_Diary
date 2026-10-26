@@ -1711,6 +1711,7 @@ int query(int p, int l, int r, int lx, int rx)  {
     int ans = 0;
     ans += query(p * 2, l, mid, lx, rx);
     ans += query(p * 2 + 1, mid + 1, r, lx, rx);
+    tr[p] = tr[p * 2] + tr[p * 2 + 1];
     return ans;
 }
 ```
@@ -2320,7 +2321,9 @@ signed main() {
 
 #### 4.1 单调栈
 
-求一个数组中，左边和右边最靠近每个$a_i$的$\le a_i/ < a_i/ \ge a_i/ \> a_i$的数的位置在哪
+求一个数组中，左边和右边最靠近每个$a_i$的$\le a_i/ < a_i/ \ge a_i/ \> a_i$​的数的位置在哪
+
+注意！不同的要求 $while$ 中的判断大小的符号也不同！！
 
 ```c++
 for(int i = 1; i <= n; i++) {
@@ -2335,7 +2338,7 @@ for(int i = 1; i <= n; i++) {
 }
 while(!st.empty()) st.pop();//清空栈
 for(int i = n; i >= 1; i--) {
-    while(!st.empty() && a[st.top()] >= a[i]) {//求的是最靠右的 < a[i]的
+    while(!st.empty() && a[st.top()] > a[i]) {//（注意这里是求<=的）求的是最靠右的 <= a[i]的
         //其余同理
         st.pop();
     }
@@ -6799,9 +6802,9 @@ struct SCC {
 
 一次构造、一次 `run`。该编号按弹栈顺序产生，缩点边从较大编号指向较小编号；换编号方式后不能照搬相关比较。
 
-### 6. 桥、割点与双连通分量
+### 6. 桥（割边）、割点与双连通分量
 
-无向图 DFS 树边 $u\to v$：$low_v>dfn_u$ 则为桥；$low_v\ge dfn_u$ 时，非根 $u$ 为割点。DFS 根有至少两个树儿子才是割点。
+无向图 DFS 树边 $u\to v$：$low_v>dfn_u$ 则为桥（割边）；$low_v\ge dfn_u$ 时，非根 $u$ 为割点。DFS 根有至少两个树儿子才是割点。
 
 **跳过父边编号，不能跳过所有父节点。**否则重边会误判成桥。下面 `edges` 每条无向边只输入一次，返回桥标记与割点标记，支持重边、自环、非连通图。
 
@@ -6830,7 +6833,7 @@ std::pair<std::vector<bool>, std::vector<bool>> cuts(
         }
         if(pe == -1 && children >= 2) cut[u] = true;
     };
-    for(int i = 0; i < n; i++) if(!dfn[i]) dfs(i, -1);
+    for(int i = 0; i < n; i++) if(!dfn[i]) dfs(i, -1);//注意是-1
     return {bridge, cut};
 }
 ```
