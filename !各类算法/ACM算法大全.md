@@ -25,8 +25,8 @@ signed main() {
 | --- | --- |
 | $n\le10$ | 排列、搜索 |
 | $n\le20$ | 状压、子集枚举、折半搜索 |
-| $n\le500$ | $O(n^3)$，注意常数 |
-| $n\le5000$ | $O(n^2)$ |
+| $n\le500$ | 爆搜，网络流 |
+| $n\le5000$ | $O(n^2)\ dp$ |
 | $n\le2\times10^5$ | $O(n\log n)$、部分 $O(n\sqrt n)$ |
 | $n\ge10^6$ | 线性、常数较小的 $O(n\log n)$ |
 
@@ -271,10 +271,11 @@ bs2[1] = bs2[5] = 1;
 std::bitset<N> bs3 = bs1 & bs2;
 bs3 |= bs1 << 1;
 std::cout << bs3.count() << '\n';
-bs1.set(4);
-bs1.test(4);
-bs1.flip(4);
-bs1.reset();
+bs1.set(4);//把某一位置为1 O(1)
+bs1.test(4);//判断某一位是否为1 O(1)
+bs1.flip(4);//取反 O(1)
+bs1.reset();//clear O(1)
+//位运算：O(N/w)
 ```
 
 长度为编译期常量；整体位运算、移位等约 $O(N/w)$，常见 $w=64$。越过最高位的内容会丢失。
@@ -586,7 +587,8 @@ for(int r = 1; r <= n; r++) {
 #### 8.1 离散化
 
 ```cpp
-std::vector<int> v(a + 1, a + n + 1);
+std::vector<int> v;
+for(int i = 1; i <= n; i++) v.push_back(a[i]);
 std::sort(v.begin(), v.end());
 v.erase(std::unique(v.begin(), v.end()), v.end());
 for(int i = 1; i <= n; i++)
@@ -845,21 +847,21 @@ $S_{2k}=S_k+a^kS_k$，奇数时再加末项。时间 $O(\log(n+1))$，对合数�
 
 ---
 
-### 11. 常用结论与套路
+### 11. 常用结论与套路（卡题/wa的时候多看看）
 
 | **1. 二分的优化**，把 $\geq mid$ 的看成 $1$，$< mid$ 的看成 $0$（或者其他数也行），最后只需要计算这个 $01$ 序列即可（或者 $>mid$ 看成 $1$，$\le mid$ 看成 $0$）。即：**遇到二分的时候，如果无法直接求，那大概率把 $\geq mid$ 的看成某个数，再把 $< mid$ 的看成某个数，这样便能化简** |
 | ------------------------------------------------------------ |
 | 2. 遇到 **异或** 相关的问题，$80\%$ 和 **线性基** 有关       |
 | 3. 遇到 **中位数** 相关的问题，**99%和二分** 有关（见第一条），$\geq mid$ 看作 $1$，$< mid$ 看作 $-1$，中位数条件：$\sum > 0$（具体条件具体分析） |
 | 4. 经典问题：把数组变成相同元素，**最优方案为把所有数变为中位数**，如果是遇到 **$a_{i+1}-a_i=1\to a_{i+1}-(i+1)=a_i-i$**，即令 $b_i=a_i-i$，变为把数组 $b$ 变为相同元素 |
-| 5. 对于一个问题，**如果求的是最大长度，如果用二分会 $TLE$**，不妨考虑能否 **用双指针** |
-| 6. 计算答案数的题，或许可以用猜猜法？猜答案是 $C_{x}^{y}$    |
+| 5.$\sum a_ib_{i+x}$ 实际上可以转换为卷积形式，令 $c_i=b_{n-i}$，那原式化为 $\sum a_{i}c_{n-i-x}$ |
+| 6.判断原点是否在 包含了若干个点的最小凸包 内部，只需要把这些点按照极角排序，判断相邻点的极角差是否全都$\le \pi$ 即可（不仅要判断$a_{i+1}-a_i$，也要判断$a_1-a_n$，因为凸包是个环） |
 | 7. 对于一个变化的量，找到不变的东西或许能优化。比如数组 $a_i=b_i+x$（$x$不定），那么不变量就是差分 $d_i=a_i-a_{i-1}=b_i-b_{i-1}$，再根据不变量找关系。<br />同样的，把答案的式子退出来后，可以试着补全某一部分让它变为定值，这样不变的就少一部分。比如$\sum_1^l a_i+\sum_{l+1}^n b_i=\sum_1^n a_i+\sum_{l+1}^n (b_i-a_i)$ |
 | 8. 对于数组的操作，如果与数的个数相关，那可以考虑拆分为两部分：一部分$num_x\leq \sqrt{n}$，另一部分$num_x\geq \sqrt{n}$，不同部分进行不同操作。被称为：$sqrt-trick$ |
-| 9. 使用并查集时，“删除”很困难，那就反向思维改成“添加”        |
+| 9. 使用并查集时，“删除”很困难，那就反向思维改成“添加”，反之亦然 |
 | 10. $map$被卡$log$，就尝试用$unordered\_map$                 |
-| 11. 假设有$a<b<c，$那么，$gcd(a,b,c)=gcd(a,b-a,c-b)$         |
-|                                                              |
+| 11. 假设有$a<b<c，$那么，$gcd(a,b,c)=gcd(a,b-a,c-b)$，且有 $\gcd(a,b)\le b-a$ |
+| 12.**（重要）如果 $f=xy\%mod$，而 $y=mod$，那么 $x\ne f\cdot y^{-1}$，因为 $y$ 的逆元为 $0$！！** |
 
 #### 11.1 中位数的 $\pm1$ 转化
 
@@ -918,13 +920,17 @@ $$
 
 取中位数最优；偶数个数时，两中位数之间任意位置都最优。排序后首尾配对，每对的距离和在两端之间取最小，所有区间的交集就是中位数区间。
 
-若目标是 $a_{i+1}-a_i=1$，令 $b_i=a_i-i$，转成把 $b_i$ 全改成同一个数。**仅适用于固定顺序、单位修改代价的距离和模型。**
+若目标是 $a_{i+1}-a_i=1$，令 $b_i=a_i-i$，转成把 $b_i$​ 全改成同一个数。**仅适用于固定顺序、单位修改代价的距离和模型。**
 
-#### 11.4 贪心与交换论证
+#### 11.4 $dp$ 中的套路
 
-原来“按 $a+b,a-b,ab,a/b$ 排序”可作为猜测，最后要比较相邻两项交换前后的代价。
+如果写出来的 $dp$ 的转移方程是线性的，即 $f_i$ 只来源于固定的前几个 $f_{i-j}$，那完全可以把它改写为矩阵转移
 
-例如最小化加权完成时间 $\sum w_iC_i$，$t_i,w_i>0$：$i$ 在 $j$ 前优于反序，当且仅当 $t_iw_j\le t_jw_i$。排序按交叉乘积比较，相等不交换；相邻逆序逐个交换即可得到最优序列。
+即比如 $f_i=f_{i-1}T_i$，最后 $f_n$即为所有矩阵累乘
+
+如果转移矩阵 $T_i$全都相同，那应该用矩阵快速幂加速（通常 $n$ 非常大）
+
+如果转移矩阵不同，且会被修改，那就应该用线段树来维护
 
 #### 11.5 不变量、倒序与根号分类
 
@@ -1112,9 +1118,14 @@ int main() {
 #### 13.1 随机数
 
 ```cpp
-std::mt19937_64 rng(123456789); // 固定种子便于复现
-int RandLL(int L, int R) { // L<=R，闭区间
-    return std::uniform_int_distribution<int>(L, R)(rng);
+int RandLL(int L, int R) {
+    static thread_local std::mt19937_64 rng{
+        (std::uint64_t)std::chrono::steady_clock::now().time_since_epoch().count()
+        ^ (std::uint64_t)std::random_device{}()
+        ^ (std::uint64_t)std::hash<std::thread::id>{}(std::this_thread::get_id())
+    };
+    static thread_local std::uniform_int_distribution<long long> dist;
+    return dist(rng, decltype(dist)::param_type(L, R));
 }
 ```
 
@@ -1126,27 +1137,64 @@ int RandLL(int L, int R) { // L<=R，闭区间
 
 当前目录放 `main.cpp`（待测）、`brute.cpp`（暴力）、`gen.cpp`（生成器，接收种子），保存脚本后运行：
 
+把下面这一段保存为`check.sh` 然后检查
+
 ```powershell
-foreach($name in @('main', 'brute', 'gen')) {
-    & g++ -std=c++17 -O2 "$name.cpp" -o "$name.exe"
-    if($LASTEXITCODE -ne 0) { throw "compile: $name" }
-}
-for($seed = 1; ; $seed++) {
-    & cmd /c ".\gen.exe $seed > in.txt"
-    if($LASTEXITCODE -ne 0) { throw "gen: seed=$seed" }
-    & cmd /c '.\main.exe < in.txt > main.txt'
-    if($LASTEXITCODE -ne 0) { throw "main: seed=$seed" }
-    & cmd /c '.\brute.exe < in.txt > brute.txt'
-    if($LASTEXITCODE -ne 0) { throw "brute: seed=$seed" }
-    $a = ([IO.File]::ReadAllText("$PWD\main.txt") -replace '\s+', ' ').Trim()
-    $b = ([IO.File]::ReadAllText("$PWD\brute.txt") -replace '\s+', ' ').Trim()
-    if($a -cne $b) {
-        Write-Host "WA: seed=$seed"
+#!/bin/bash
+set -u
+
+# ---- 编译（循环外，只编一次）----
+for name in gen brute main; do
+    g++ -std=c++17 -O2 "$name.cpp" -o "$name" || { echo "compile failed: $name"; exit 1; }
+done
+
+# ---- token 级归一化：所有空白压成一个空格，去首尾 ----
+norm() { tr -s '[:space:]' ' ' < "$1" | sed 's/^ *//; s/ *$//'; }
+
+seed=0
+while true; do
+    seed=$((seed + 1))
+
+    ./gen   "$seed" > in.txt       || { echo "gen RE: seed=$seed";   exit 1; }
+    ./main  < in.txt > main.txt    || { echo "main RE: seed=$seed";  exit 1; }
+    ./brute < in.txt > brute.txt   || { echo "brute RE: seed=$seed"; exit 1; }
+
+    a=$(norm main.txt)
+    b=$(norm brute.txt)
+
+    if [[ "$a" != "$b" ]]; then
+        cp in.txt "wa_seed_$seed.in"
+        echo "================================================"
+        echo "WA: seed=$seed  (数据已存为 wa_seed_$seed.in)"
+        echo "================================================"
+        echo "--- main ---";  cat main.txt
+        echo "--- brute ---"; cat brute.txt
         break
-    }
-    if($seed % 100 -eq 0) { Write-Host "OK: $seed" }
-}
+    fi
+
+    if (( seed % 100 == 0 )); then echo "OK: $seed"; fi
+done
 ```
+
+运行方法：
+
+```bash
+cd duipai
+chmod +x duipai.sh      # 第一次给执行权限
+./duipai.sh
+```
+
+目录结构：
+
+```bash
+对拍/
+├── gen.cpp      # 数据生成器
+├── brute.cpp    # 暴力（标准答案）
+├── main.cpp     # 你的待测程序
+└── check.sh    # 对拍脚本
+```
+
+
 
 忽略空白差异，适用于答案唯一的普通文本输出；浮点、多解题改用专门 checker。错误输入保留在 `in.txt`，种子可复现。脚本不处理超时，程序卡住时需中止并检查当前输入。
 
@@ -1385,7 +1433,63 @@ struct RollbackDSU {
 5. 区间第k小
 6. 区间维护区间修改
 
-注意：树状数组的一次查询是查询 $1\to x$​ 的前缀查询
+注意：树状数组的一次查询是查询 $1\to x$​​ 的前缀查询
+
+#### 2.0 树状数组快速求区间第 $k$​ 小
+
+若树状数组存的是 $0/1$ 序列，那么就可以用以下代码找到第 $k$ 个为 $1$​ 的位置
+
+(或者说不是 $0/1$ 序列，那就是找到前缀 $\geq k$​ 的位置在哪)
+
+(注意 $tr$ 不是单点的值)
+
+```c++
+int kth(int k) {
+    int pos = 0;
+    int mask = 1ll << (__lg(V)); // 树状数组下标值域
+    for (; mask; mask >>= 1) {
+        int nxt = pos + mask;
+        if (nxt <= n && tr[nxt] < k) {
+            pos = nxt;
+            k -= tr[nxt];
+        }
+    }
+    return pos + 1;
+}
+```
+
+**进阶：区间修改+区间查询下用树状数组求最小的下标满足前缀 $\geq k$ **
+
+```c++
+int calc(int k) {
+    int idx = 0;
+    int b0 = 0, b1 = 0;
+
+    int mask = 1ll << (__lg(V)); // 树状数组下标值域
+
+    for (; mask; mask >>= 1) {
+        int nxt = idx + mask;
+        if (nxt > n) continue;
+
+        int nb0 = b0 + tr[nxt][0];
+        int nb1 = b1 + tr[nxt][1];
+        int S = (nxt + 1) * nb0 - nb1;
+
+        if (S * mul < k) {
+            idx = nxt;
+            b0 = nb0;
+            b1 = nb1;
+        }
+    }
+    return idx + 1;
+}
+```
+
+
+
+
+
+
 
 #### 2.1 基本结构（单点修改，区间查询）
 
@@ -1546,31 +1650,33 @@ $sum_{1...x}=(x+1)\cdot \sum_{i=1}^x d[i] - \sum_{i=1}^x i * d[i]$​
 
 所以维护两个树状数组即可（两个都是单点修改，区间查询）：
 $tr_{i,0}=d_i$
-$tr_{i,1}=i\cdot d_i$
+$tr_{i,1}=i\cdot d_i$​
+
+**注意，$(i+1)\cdot tr_{i,1}-tr_{i,0}$ 的值和正常的单点修改区间查询的 $tr_i$ 的值含义相同**
 
 ```c++
-int queryx(int x, int p) {
-	int ans = 0;
+int queryx(int x) {
+	int ans1 = 0, ans2 = 0, t = x + 1;
 	while(x) {
-		ans += tr[x][p];
+		ans1 += tr[x][0];
+        ans2 += tr[x][1];
 		x -= lowbit(x);
 	}
-	return ans;
+	return t * ans1 - ans2;
 }
-void addx(int x, int y, int p) {
+void addx(int x, int y1, int y2) {
 	while(x <= n) {
-		tr[x][p] += y;
+		tr[x][0] += y1;
+        tr[x][1] += y2;
 		x += lowbit(x);
 	}
 }
 void add(int l, int r, int x) {//分别对两个tr单点修改
-	addx(l, x, 0); addx(r + 1, -x, 0);
-	addx(l, x * l, 1); addx(r + 1, -x * (r + 1), 1);
+	addx(l, x, x * l);
+    addx(r + 1, -x, -x * (r + 1));
 }
 int query(int l, int r) {//区间查询
-	int s1 = (r + 1) * queryx(r, 0) - queryx(r, 1);
-	int s2 = l * queryx(l - 1, 0) - queryx(l - 1, 1);
-	return s1 - s2;
+	return queryx(r) - queryx(l - 1);
 }
 ```
 
@@ -3711,7 +3817,7 @@ $$Q_u=1+2\sum_v p_{uv}E_v+\sum_v p_{uv}Q_v,\qquad Var_u=Q_u-E_u^2.$$
 | 6. $\sum_{m=0}^{k}\ C_{n+m-1}^m=C_{n+m}^m$，即分别能放$0\sim k$个球的方案 |
 | 7. 假设有$a<b<c，$那么，$gcd(a,b,c)=gcd(a,b-a,c-b)$          |
 | 8. $\sum_{i=1}^n \frac{n}{i^2}\approx \frac{\pi^2\cdot n}{6}$ |
-|                                                              |
+| 9. $n$ 个数分成若干个集合的方案数，$B_n=\sum_{i=0}^{n-1} C_{n-1}^i B_i$ |
 |                                                              |
 
 #### 1.1 整除、gcd 与唯一分解
@@ -5330,6 +5436,15 @@ void FFT(complex<double> *a, int type) {//type 代表类型，同时也是系数
 		}
 	}
 }
+void init() {
+	for(int i = 0; i <= Max; i++) {//注意，清空的时候应该清空0~max!!!
+		a[i].real(0);
+		b[i].real(0);
+		a[i].imag(0);
+		b[i].imag(0);
+	}
+}
+}
 int main() {
 	int n = read(), m = read(); 
 	for(int i = 0; i <= n; i++) a[i] = read();
@@ -5340,7 +5455,7 @@ int main() {
 		f[i] = (f[i >> 1] >> 1) | ((i & 1) << (cnt - 1));
 	FFT(a, 1);//正运算求点坐标 
 	FFT(b, 1);//对b正运算换成坐标
-	for(int i = 0; i <= Max; i++) a[i] = a[i] * b[i];
+	for(int i = 0; i < Max; i++) a[i] = a[i] * b[i];
 	FFT(a, -1);//逆运算 计算系数
 	for(int i = 0; i <= n + m; i++) {
 		printf("%d ", (int)(a[i].real() / Max + 0.5));
@@ -6306,7 +6421,8 @@ void solve(int a, int b, int d) {
     int x, y;
     int g = Exgcd(a, b, x, y);//返回值是gcd，x和y自动赋值
     if(d % g != 0) return false;//无解
-    x = x * (d / g); y = y * (d / g);//此时(x, y)即为一组解
+    x = x * (d / g); y = y * (d / g);
+    std::swap(x, y);////此时(x, y)即为一组解  (验证一下，好像确实是需要交换的？？)
 }
 ```
 
@@ -6765,7 +6881,81 @@ Floyd：初始化 $d_{i,i}=0$，重边取最小；循环顺序必须是中转点
 
 $x_v-x_u\le w$ 连边 $u\to v$，权 $w$。所有约束有解当且仅当约束图无负环，加超级源点后求最短路可得到一组满足上界的解。
 
-要求下界 $x_v-x_u\ge w$ 时改写为 $x_u-x_v\le-w$。等式拆成两条不等式；整数严格不等式 $x_v-x_u<w$ 改成 $\le w-1$。求目标变量最大、最小值前，先明确锚定变量与边的方向。
+要求下界 $x_v-x_u\ge w$ 时改写为 $x_u-x_v\le-w$。等式拆成两条不等式；整数严格不等式 $x_v-x_u<w$ 改成 $\le w-1$​​。求目标变量最大、最小值前，先明确锚定变量与边的方向。
+
+注意！差分约束的时间复杂度为 $O(NM)$，数据大的时候就不要往这方面想了！
+
+```c++
+#include <cstring>
+#include <iostream>
+#include <queue>
+#define int long long
+using namespace std;
+const int INF = 1e18;
+struct edge {
+  int v, w, next;
+} e[40005];
+
+int head[10005], vis[10005], tot[10005], cnt;
+long long ans, dist[10005];
+queue<int> q;
+
+void addedge(int u, int v, int w) {  // 加边
+  e[++cnt].v = v;
+  e[cnt].w = w;
+  e[cnt].next = head[u];
+  head[u] = cnt;
+}
+
+signed main() {
+  cin.tie(nullptr)->sync_with_stdio(false);
+  int n, m;
+  cin >> n >> m;
+  for (int i = 1; i <= m; i++) {
+    int op, x, y, z;
+    cin >> op;
+    if (op == 1) {
+      cin >> x >> y >> z;
+      addedge(y, x, z);
+    } else if (op == 2) {
+      cin >> x >> y >> z;
+      addedge(x, y, -z);
+    } else {
+      cin >> x >> y;
+      addedge(x, y, 0);
+      addedge(y, x, 0);
+    }
+  }
+  for (int i = 1; i <= n; i++) addedge(0, i, 0);
+  int V = xxx;//V是一共多少点，包括了超级源点，V>=n+1
+  for(int i = 0; i < V; i++) dist[i] = -INF;
+  dist[0] = 0;
+  vis[0] = 1;
+  q.push(0);
+  while (!q.empty()) {  // 判负环，看上面的
+    int cur = q.front();
+    q.pop();
+    vis[cur] = 0;
+    for (int i = head[cur]; i; i = e[i].next)
+      if (dist[cur] + e[i].w > dist[e[i].v]) {
+        dist[e[i].v] = dist[cur] + e[i].w;
+        if (!vis[e[i].v]) {
+          vis[e[i].v] = 1;
+          q.push(e[i].v);
+          tot[e[i].v]++;
+          if (tot[e[i].v] >= V) {
+            cout << "No\n";
+            return 0;
+          }
+        }
+      }
+  }
+  cout << "Yes\n";
+  return 0;
+}
+```
+
+
 
 
 ---
@@ -6802,7 +6992,41 @@ struct SCC {
 
 一次构造、一次 `run`。该编号按弹栈顺序产生，缩点边从较大编号指向较小编号；换编号方式后不能照搬相关比较。
 
-### 6. 桥（割边）、割点与双连通分量
+### 6’ $tarjan$​ 强连通分量
+
+有向图中，若 $u$ 能到 $v$，同时 $v$ 能到 $u$,那么它们就属于同一个 $SCC$
+
+```c++
+int dfn[N], low[N], dfncnt, s[N], in_stack[N], tp;
+int scc[N], sc;  // 结点 i 所在 SCC 的编号
+int sz[N];       // 强连通 i 的大小
+
+void tarjan(int u) {
+  low[u] = dfn[u] = ++dfncnt, s[++tp] = u, in_stack[u] = 1;
+  for (int i = h[u]; i; i = e[i].nex) {
+    const int &v = e[i].t;
+    if (!dfn[v]) {
+      tarjan(v);
+      low[u] = min(low[u], low[v]);
+    } else if (in_stack[v]) {
+      low[u] = min(low[u], dfn[v]);
+    }
+  }
+  if (dfn[u] == low[u]) {
+    ++sc;
+    do {
+      scc[s[tp]] = sc;//每个点的scc编号，属于哪一个scc
+      sz[sc]++;
+      in_stack[s[tp]] = 0;
+    } while (s[tp--] != u);
+  }
+}
+for(int i = 1; i <= n; i++) if(!dfn[i]) tarjan(i);
+```
+
+
+
+### 6’’ 桥（割边）、割点与双连通分量
 
 无向图 DFS 树边 $u\to v$：$low_v>dfn_u$ 则为桥（割边）；$low_v\ge dfn_u$ 时，非根 $u$ 为割点。DFS 根有至少两个树儿子才是割点。
 
@@ -6827,11 +7051,11 @@ std::pair<std::vector<bool>, std::vector<bool>> cuts(
             if(!dfn[v]) {
                 children++; dfs(v, id);
                 low[u] = std::min(low[u], low[v]);
-                if(low[v] > dfn[u]) bridge[id] = true;
-                if(pe != -1 && low[v] >= dfn[u]) cut[u] = true;
+                if(low[v] > dfn[u]) bridge[id] = true;//桥（割边）
+                if(pe != -1 && low[v] >= dfn[u]) cut[u] = true;//割点
             } else low[u] = std::min(low[u], dfn[v]);
         }
-        if(pe == -1 && children >= 2) cut[u] = true;
+        if(pe == -1 && children >= 2) cut[u] = true;//割点
     };
     for(int i = 0; i < n; i++) if(!dfn[i]) dfs(i, -1);//注意是-1
     return {bridge, cut};
@@ -7549,7 +7773,7 @@ $BFS$中分层图很简单，但是有小细节：
 
 最优解为：**$HLPP$预流推进算法，时间复杂度$O(N^2\sqrt{m})$​**
 
-**注意，如果图是特定构造了源点+左边节点+右边节点+汇点这种结构，并且容量=1，那么最优解是 $Dinic$，时间复杂度是 $O(M \sqrt{N})$​**（因为这是二分图匹配）
+**注意，如果图是特定构造了源点+左边节点+右边节点+汇点这种结构，容量大小只要为整数，那么最优解是 $Dinic$，时间复杂度是 $O(M \sqrt{N})$​**（因为这是二分图匹配）
 
 不过，只要发现是网络流，那$99\%$概率是能使用 $dinic$ 的做法通过的
 
@@ -7695,6 +7919,7 @@ void add(int u, int v, int val) {
 }
 queue<int> q;
 bool BFS() {//Ek增广路，这一部分几乎无变化
+    //注意num从1开始
 	vis[s] = true;
 	h[s] = 1;
 	q.push(s);
@@ -7896,52 +8121,246 @@ int main() {
 
 在残量网络中找费用最短的增广路，沿路增广，反向边容量增加、费用取反。下面支持负费用边，要求初始残量网络无源点可达负费用环；容量为非负整数，距离、费用乘流量均在 long long 内。
 
-模板使用 SPFA 找增广路，增广 $A$ 次的通常最坏界写为 $O(Anm)$；大图可改用初始最短路势能加 Dijkstra。
+模板使用 SPFA 找增广路，增广 $A$ 次的通常最坏界写为 $O(Anm)$​；大图可改用初始最短路势能加 Dijkstra。
+
+**如果被卡常了就用dij版本（但是注意！dij版本不能存在负环），代码在spfa版本下面**
 
 ```cpp
-struct MinCostFlow {
-    struct Edge { int v, rev, cap, cost; };
-    int n;
-    std::vector<std::vector<Edge>> g;
-    MinCostFlow(int n) : n(n), g(n) {}
-    void add(int u, int v, int cap, int cost) {
-        int a = g[u].size(), b = g[v].size();
-        g[u].push_back({v, b + (u == v), cap, cost});
-        g[v].push_back({u, a, 0, -cost});
-    }
-    std::pair<int, int> flow(int s, int t, int limit) { // s!=t
-        const int INF = (1LL << 62);
-        int sent = 0, cost = 0;
-        while(sent < limit) {
-            std::vector<int> dis(n, INF), pv(n, -1), pe(n, -1);
-            std::vector<bool> in(n);
-            std::queue<int> q;
-            dis[s] = 0; q.push(s); in[s] = true;
-            while(!q.empty()) {
-                int u = q.front(); q.pop(); in[u] = false;
-                for(int i = 0; i < (int)g[u].size(); i++) {
-                    Edge e = g[u][i];
-                    if(e.cap <= 0 || dis[e.v] <= dis[u] + e.cost) continue;
-                    dis[e.v] = dis[u] + e.cost;
-                    pv[e.v] = u; pe[e.v] = i;
-                    if(!in[e.v]) { q.push(e.v); in[e.v] = true; }
-                }
-            }
-            if(pv[t] == -1) break;
-            int f = limit - sent;
-            for(int v = t; v != s; v = pv[v]) f = std::min(f, g[pv[v]][pe[v]].cap);
-            for(int v = t; v != s; v = pv[v]) {
-                Edge &e = g[pv[v]][pe[v]];
-                e.cap -= f; g[v][e.rev].cap += f;
-            }
-            sent += f; cost += f * dis[t];
-        }
-        return {sent, cost};
-    }
-};
+#include<bits/stdc++.h>
+#include<cmath>
+#define ll long long
+#define int long long
+using namespace std;
+const ll N = 2e6 + 10, M = 998244353, INF = 1e18;
+int num = 1, ne[N], to[N], fi[N], w[N], c[N], n, m;
+int s, t, pre[N], dis[N], inq[N];
+ll read() {
+	ll x = 0, f = 1; char ch = getchar();
+	while(ch < '0' || ch > '9') {if(ch == '-') f = -1; ch = getchar();}
+	while(ch >= '0' && ch <= '9') {x = x * 10 + ch - '0'; ch = getchar();}
+	return x * f;
+}
+void add(int u, int v, int val, int cost) {
+	ne[++num] = fi[u];
+	fi[u] = num;
+	to[num] = v;
+	w[num] = val;    //正向边剩余流量
+	c[num] = cost;   //正向边单位费用
+	
+	swap(u, v);      //记录反向边
+	ne[++num] = fi[u];
+	fi[u] = num;
+	to[num] = v;
+	w[num] = 0;      //反向边最开始剩余流量为0
+	c[num] = -cost;  //反向边单位费用为负
+}
+queue<int> q;
+bool SPFA() {
+	//SPFA找单位费用最小的增广路
+	for(int i = 1; i <= nnn; i++) { //此处nnn是实际点数，可能不等于n！！
+		dis[i] = INF;
+		inq[i] = 0;
+		pre[i] = -1; //pre记录到达i的是哪条边
+	}
+	dis[s] = 0;
+	inq[s] = 1;
+	q.push(s);
+	while(!q.empty()) {
+		int u = q.front();
+		q.pop();
+		inq[u] = 0;
+		for(int i = fi[u]; i; i = ne[i]) {
+			int v = to[i];
+			if(w[i] <= 0) continue; //剩余流量<=0则continue
+			if(dis[v] > dis[u] + c[i]) {
+				dis[v] = dis[u] + c[i];
+				pre[v] = i;
+				if(!inq[v]) {
+					inq[v] = 1;
+					q.push(v);
+				}
+			}
+		}
+	}
+	return dis[t] != INF; //汇点可达则有增广路
+}
+void init() {
+	while(!q.empty()) q.pop();
+}
+signed main() {
+	n = read(), m = read();
+	s = read(), t = read();
+    num = 1;//num从1开始
+	for(int i = 1; i <= m; i++) {
+		int u = read(), v = read(), val = read(), cost = read();
+		//注意，这是有向边
+		//费用流的重边合并需要按(u,v,cost)三个维度判断，
+		//不同费用的重边不能直接合并，所以这里直接建边即可
+		add(u, v, val, cost);
+	}
+	int maxflow = 0, mincost = 0;//最大流&最小费用
+	while(SPFA()) {
+		int flow = INF;
+		for(int i = pre[t]; i != -1; i = pre[to[i ^ 1]])
+			flow = min(flow, w[i]);
+		for(int i = pre[t]; i != -1; i = pre[to[i ^ 1]]) {
+			w[i] -= flow;       //正向边剩余流量-flow
+			w[i ^ 1] += flow;   //反向边+flow
+		}
+		maxflow += flow;
+		mincost += flow * dis[t];
+		init();
+	}
+	cout << maxflow << " " << mincost;
+	return 0;
+}
+//月雩·薇嫭
 ```
 
-势能 $h$ 下重标边权 $w'(u,v)=w(u,v)+h_u-h_v$；保证可达残量边非负后使用 Dijkstra，更新可达点势能。求最大费用可把费用取反。
+势能 $h$ 下重标边权 $w'(u,v)=w(u,v)+h_u-h_v$​；保证可达残量边非负后使用 Dijkstra，更新可达点势能。求最大费用可把费用取反。
+
+
+
+dij版本
+
+```c++
+#include<bits/stdc++.h>
+#include<cmath>
+#define ll long long
+#define int long long
+using namespace std;
+const ll N = 2e6 + 10, M = 998244353, INF = 1e18;
+int num = 1, ne[N], to[N], fi[N], w[N], c[N], n, m;
+int s, t, pre[N], dis[N], h[N], inq[N];
+int cur[N], vis_dfs[N];
+ll read() {
+	ll x = 0, f = 1; char ch = getchar();
+	while(ch < '0' || ch > '9') {if(ch == '-') f = -1; ch = getchar();}
+	while(ch >= '0' && ch <= '9') {x = x * 10 + ch - '0'; ch = getchar();}
+	return x * f;
+}
+void add(int u, int v, int val, int cost) {
+	ne[++num] = fi[u];
+	fi[u] = num;
+	to[num] = v;
+	w[num] = val;    //正向边剩余流量
+	c[num] = cost;   //正向边单位费用
+	
+	swap(u, v);      //记录反向边
+	ne[++num] = fi[u];
+	fi[u] = num;
+	to[num] = v;
+	w[num] = 0;      //反向边最开始剩余流量为0
+	c[num] = -cost;  //反向边单位费用为负
+}
+queue<int> q;
+void SPFA_init() {
+	//第一次用SPFA求初始势能h[]
+	//目的：把残量网络里由负权边造成的问题，一次性预处理掉
+	for(int i = 1; i <= nnnn; i++) {//nnnn是实际点的数量，不一定是n
+		h[i] = INF;
+		inq[i] = 0;
+	}
+	h[s] = 0;
+	inq[s] = 1;
+	q.push(s);
+	while(!q.empty()) {
+		int u = q.front();
+		q.pop();
+		inq[u] = 0;
+		for(int i = fi[u]; i; i = ne[i]) {
+			int v = to[i];
+			if(w[i] <= 0) continue;
+			if(h[v] > h[u] + c[i]) {
+				h[v] = h[u] + c[i];
+				if(!inq[v]) {
+					inq[v] = 1;
+					q.push(v);
+				}
+			}
+		}
+	}
+	for(int i = 1; i <= nnnn; i++) {//nnnn是实际点的数量，不一定是n
+		if(h[i] == INF) h[i] = 0; //初始不可达点，势能置0即可
+	}
+}
+priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> pq;
+bool Dijkstra() {
+	//每一轮用重赋权后的非负边权跑Dijkstra
+	for(int i = 1; i <= nnnn; i++) {//nnnn是实际点的数量，不一定是n
+		dis[i] = INF;
+		pre[i] = -1;
+	}
+	dis[s] = 0;
+	pq.push({0, s});
+	while(!pq.empty()) {
+		int d = pq.top().first, u = pq.top().second;
+		pq.pop();
+		if(d > dis[u]) continue;
+		for(int i = fi[u]; i; i = ne[i]) {
+			int v = to[i];
+			if(w[i] <= 0) continue;
+			int nd = d + c[i] + h[u] - h[v]; //重赋权后的边权
+			if(dis[v] > nd) {
+				dis[v] = nd;
+				pre[v] = i;
+				pq.push({nd, v});
+			}
+		}
+	}
+	return dis[t] != INF; //汇点可达则有增广路
+}
+int dfs(int u, int flow) {
+    if(u == t) return flow;
+    vis_dfs[u] = true;
+    int used = 0;
+    for(int &i = cur[u]; i; i = ne[i]) {
+        int v = to[i];
+        if(!vis_dfs[v] && w[i] > 0
+           && dis[v] == dis[u] + c[i] + h[u] - h[v]) {
+            int f = dfs(v, min(flow - used, w[i]));
+            if(f > 0) {
+                w[i]   -= f;
+                w[i^1] += f;
+                used   += f;
+                if(used == flow) break;
+            }
+        }
+    }
+    vis_dfs[u] = false;
+    return used;
+}
+signed main() {
+	n = read(), m = read();
+	s = read(), t = read();
+    num = 1;//num从1开始
+	for(int i = 1; i <= m; i++) {
+		int u = read(), v = read(), val = read(), cost = read();
+		add(u, v, val, cost);
+	}
+    SPFA_init();
+    int maxflow = 0, mincost = 0;
+    while(Dijkstra()) {
+        for(int i = 1; i <= nnnn; i++) {
+            cur[i] = fi[i];
+            vis_dfs[i] = false;
+        }
+        int f = dfs(s, INF);
+        for(int i = 1; i <= nnnn; i++) {//nnnn是实际点的数量，不一定是n
+            if(dis[i] != INF) h[i] += dis[i];
+        }
+        maxflow += f;
+        mincost += f * h[t];   // 更新后的 h[t] = 该轮真实单位费用
+    }
+	cout << maxflow << " " << mincost;
+	return 0;
+}
+//月雩·薇嫭
+```
+
+
+
+
 
 #### 14.4 上下界网络流
 
@@ -9212,7 +9631,7 @@ int solve(string t) {//求解答案，t是文本串
 
 初始化：
 
-e.g. 原字符串是$“abcd”$，现初始化为$“@\#a\#b\#c\#d\#\&”$
+e.g. 原字符串是`abcd`，现初始化为`@#a#b#c#d#&`
 
 前后的$@\$$是为了防止越界，中间的隔板$\#$是为了更方便的计算$r[i]$
 
