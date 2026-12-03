@@ -80,18 +80,17 @@ int read() {
 
 ```cpp
 __int128 read() {
-    __int128 x = 0;
-    int f = 1, ch = getchar();
-    while(ch != EOF && (ch < '0' || ch > '9')) {
-        if(ch == '-') f = -1;
-        ch = getchar();
-    }
-    if(ch == EOF) return 0;
-    while(ch >= '0' && ch <= '9') {
-        x = x * 10 - (ch - '0');
-        ch = getchar();
-    }
-    return f == 1 ? -x : x;
+	__int128 x = 0, f = 1;
+	char ch = getchar();
+	while(ch < '0' || ch > '9') {
+		if(ch == '-') f = -1;
+		ch = getchar();
+	}
+	while(ch >= '0' && ch <= '9') {
+		x = x * 10 + ch - '0';
+		ch = getchar();
+	}
+	return x * f;
 }
 
 void print(__int128 x) {
@@ -338,7 +337,7 @@ int sum = std::accumulate(v.begin(), v.end(), 0LL);
 
 ---
 
-### 5. 二分与三分
+### 5. 二分（lower_bound）与三分
 
 #### 5.1 有序数组二分
 
@@ -1617,7 +1616,7 @@ signed main() {
 ```c++
 for(int i = 1; i <= n; i++) {
     add(a[i], 1);//在a[i]位置上+1
-    cout << query(a[i] - 1);//从[1, a[i]-1]的和
+    cout << i - query(a[i]);//当前减去从[1, a[i]]的和，得到了大于a[i]的个数
 }
 ```
 
