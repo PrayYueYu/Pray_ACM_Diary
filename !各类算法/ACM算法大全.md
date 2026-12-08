@@ -4729,7 +4729,35 @@ insert->rebuild->find_k
 
 只要 $k$ 能被表示出来，那子集个数为$2^{n-r}$（注意 $k=0$ 的时候包含空集）
 
-其中$r$是高斯消元结束后矩阵的秩，源代码中$r=cnt$（注意不是$cnt-1$，因为$base\ 0$）
+其中$r$是高斯消元结束后矩阵的秩，源代码中$r=cnt$（注意不是$cnt-1$，因为$base\ 0$​）
+
+以及（**在 $a_i$ 两两不同的情况下**），如果 $0$ 能被表示出来，且 $a_i$ 能被某些子集表示出来，那么这些子集数量为定值 $2^{n-r-1}$​
+
+```c++
+void insert(int x) {
+	int msk_now = 0;
+	for(int i = 60; i >= 0; i--) {
+		if(!(x >> i & 1)) continue;
+		if(!p[i]) {
+			p[i] = x;
+			r++;
+			msk[i] = msk_now ^ (1ll << i);
+			return;
+		}
+		x = x ^ p[i];
+		msk_now ^= msk[i];
+	}
+    int z = 0;
+	for(int i = 0; i <= 59; i++) {
+		if(msk_now >> i & 1) vis[i] = true;
+        if(p[i] && !vis[i]) z++;
+	}
+}
+r：阶数
+z: 不能被表示出来的元素a_i个数，即无法选择某个子集使得它的子集异或和为a_i的i的个数（必须保证ai两两不同）
+```
+
+
 
 很神奇的定理！！
 
